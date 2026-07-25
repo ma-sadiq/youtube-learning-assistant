@@ -1,4 +1,5 @@
 import streamlit as st
+from utils.transcript import get_transcript
 
 # -----------------------------
 # Page Configuration
@@ -49,4 +50,22 @@ if analyze:
         st.warning("Please enter a YouTube URL.")
     else:
         st.success("URL received successfully!")
-        st.info("Transcript extraction will be implemented in Milestone 2.")
+
+        with st.spinner("Fetching transcript..."):
+            try:
+                result = get_transcript(youtube_url)
+
+                st.success("Transcript loaded!")
+
+                st.write(f"**Language:** {result['language']}")
+
+                st.write(f"**Translated:** {result['translated']}")
+
+                st.text_area(
+                    "Transcript",
+                    result["text"],
+                    height=400
+                )
+
+            except Exception as e:
+                st.error(str(e))

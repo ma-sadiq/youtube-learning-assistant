@@ -1,7 +1,11 @@
 import streamlit as st
 
 from utils.transcript import get_transcript
-from utils.llm import generate_summary, generate_notes
+from utils.llm import (
+    generate_summary,
+    generate_notes,
+    generate_quiz,
+)
 
 # --------------------------------------------------
 # Page Configuration
@@ -23,6 +27,9 @@ if "summary" not in st.session_state:
 
 if "notes" not in st.session_state:
     st.session_state.notes = None
+
+if "quiz" not in st.session_state:
+    st.session_state.quiz = None
 
 # --------------------------------------------------
 # Sidebar
@@ -74,6 +81,7 @@ if analyze:
                 # Clear previous AI outputs
                 st.session_state.summary = None
                 st.session_state.notes = None
+                st.session_state.quiz = None
 
                 st.success("Transcript loaded!")
 
@@ -101,7 +109,7 @@ if st.session_state.result is not None:
     # --------------------------------------------------
     st.subheader("🤖 AI Tools")
 
-    col1, col2 = st.columns(2)
+    col1, col2, col3 = st.columns(3)
 
     with col1:
 
@@ -120,6 +128,14 @@ if st.session_state.result is not None:
             with st.spinner("Generating study notes..."):
 
                 st.session_state.notes = generate_notes(st.session_state.result["text"])
+
+    with col3:
+
+        if st.button("❓ Generate Quiz", use_container_width=True):
+
+            with st.spinner("Generating quiz..."):
+
+                st.session_state.quiz = generate_quiz(st.session_state.result["text"])
 
     # --------------------------------------------------
     # Summary
@@ -142,3 +158,14 @@ if st.session_state.result is not None:
         st.subheader("📚 Study Notes")
 
         st.markdown(st.session_state.notes)
+
+    # --------------------------------------------------
+    # Quiz
+    # --------------------------------------------------
+    if st.session_state.quiz is not None:
+
+        st.divider()
+
+        st.subheader("❓ Quiz")
+
+        st.markdown(st.session_state.quiz)

@@ -53,3 +53,33 @@ Transcript:
 
 {transcript}
 """
+
+QUIZ_PROMPT = """
+You are an expert teacher.
+
+Create a quiz from the following YouTube transcript.
+
+Rules:
+- Generate EXACTLY 5 multiple-choice questions.
+- Do NOT generate fewer than 5 questions.
+- Number the questions from 1 to 5.
+- Each question must have exactly 4 options:
+  A.
+  B.
+  C.
+  D.
+- After every question write:
+
+Answer: <correct option>
+
+- Do not invent facts.
+- Base every question only on the transcript.
+- Return the result in Markdown.
+
+Write the quiz in:
+{output_language}
+
+Transcript:
+
+{transcript}
+"""

@@ -148,6 +148,14 @@ if st.session_state.result is not None:
 
         st.markdown(st.session_state.summary)
 
+        st.download_button(
+            label="⬇️ Download Summary (.md)",
+            data=st.session_state.summary,
+            file_name="summary.md",
+            mime="text/markdown",
+            use_container_width=True,
+        )
+
     # --------------------------------------------------
     # Study Notes
     # --------------------------------------------------
@@ -159,6 +167,14 @@ if st.session_state.result is not None:
 
         st.markdown(st.session_state.notes)
 
+        st.download_button(
+            label="⬇️ Download Study Notes (.md)",
+            data=st.session_state.notes,
+            file_name="study_notes.md",
+            mime="text/markdown",
+            use_container_width=True,
+        )
+
     # --------------------------------------------------
     # Quiz
     # --------------------------------------------------
@@ -169,3 +185,11 @@ if st.session_state.result is not None:
         st.subheader("❓ Quiz")
 
         st.markdown(st.session_state.quiz)
+
+        st.download_button(
+            label="⬇️ Download Quiz (.md)",
+            data=st.session_state.quiz,
+            file_name="quiz.md",
+            mime="text/markdown",
+            use_container_width=True,
+        )

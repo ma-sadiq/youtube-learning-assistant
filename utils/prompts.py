@@ -30,3 +30,26 @@ Transcript:
 
 {transcript}
 """
+
+NOTES_PROMPT = """
+You are an expert teacher.
+
+Create well-structured study notes from the following YouTube transcript.
+
+Instructions:
+
+- Return the output in valid Markdown.
+- Organize using headings and subheadings.
+- Use "-" for bullet points only.
+- Highlight important definitions.
+- Include examples if mentioned in the transcript.
+- Do not invent information.
+- Keep the notes suitable for revision.
+
+Write the notes in:
+{output_language}
+
+Transcript:
+
+{transcript}
+"""

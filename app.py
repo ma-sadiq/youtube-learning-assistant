@@ -1,13 +1,15 @@
 import streamlit as st
 
 from utils.transcript import get_transcript
-from utils.llm import generate_summary
+from utils.llm import generate_summary, generate_notes
 
 # --------------------------------------------------
 # Page Configuration
 # --------------------------------------------------
 st.set_page_config(
-    page_title="YouTube Learning Assistant", page_icon="🎓", layout="wide"
+    page_title="YouTube Learning Assistant",
+    page_icon="🎓",
+    layout="wide",
 )
 
 # --------------------------------------------------
@@ -19,14 +21,15 @@ if "result" not in st.session_state:
 if "summary" not in st.session_state:
     st.session_state.summary = None
 
+if "notes" not in st.session_state:
+    st.session_state.notes = None
 
 # --------------------------------------------------
 # Sidebar
 # --------------------------------------------------
 st.sidebar.title("🎓 YouTube Learning Assistant")
 st.sidebar.markdown("---")
-st.sidebar.info("Paste a YouTube URL to generate study material.\n\n" "Version 1.0")
-
+st.sidebar.info("Paste a YouTube URL to generate study material.\n\nVersion 1.0")
 
 # --------------------------------------------------
 # Main Page
@@ -40,16 +43,17 @@ summaries, quizzes, and flashcards.
 
 st.markdown("---")
 
-
 # --------------------------------------------------
 # User Input
 # --------------------------------------------------
 youtube_url = st.text_input("🔗 Enter YouTube Video URL")
 
-analyze = st.button("🚀 Analyze Video", use_container_width=True)
+analyze = st.button(
+    "🚀 Analyze Video",
+    use_container_width=True,
+)
 
 st.markdown("---")
-
 
 # --------------------------------------------------
 # Fetch Transcript
@@ -67,15 +71,14 @@ if analyze:
 
                 st.session_state.result = get_transcript(youtube_url)
 
-                # Clear old summary when a new video is analyzed
+                # Clear previous AI outputs
                 st.session_state.summary = None
+                st.session_state.notes = None
 
                 st.success("Transcript loaded!")
 
             except Exception as e:
-
                 st.error(str(e))
-
 
 # --------------------------------------------------
 # Display Transcript
@@ -83,29 +86,59 @@ if analyze:
 if st.session_state.result is not None:
 
     st.write(f"**Language:** {st.session_state.result['language']}")
-
     st.write(f"**Translated:** {st.session_state.result['translated']}")
 
-    st.text_area("📄 Transcript", st.session_state.result["text"], height=400)
+    st.text_area(
+        "📄 Transcript",
+        st.session_state.result["text"],
+        height=400,
+    )
 
     st.divider()
 
+    # --------------------------------------------------
+    # AI Tools
+    # --------------------------------------------------
     st.subheader("🤖 AI Tools")
 
-    # ----------------------------------------------
-    # Generate Summary
-    # ----------------------------------------------
-    if st.button("📝 Generate Summary"):
+    col1, col2 = st.columns(2)
 
-        with st.spinner("Generating summary..."):
+    with col1:
 
-            st.session_state.summary = generate_summary(st.session_state.result["text"])
+        if st.button("📝 Generate Summary", use_container_width=True):
 
-    # ----------------------------------------------
-    # Display Summary
-    # ----------------------------------------------
+            with st.spinner("Generating summary..."):
+
+                st.session_state.summary = generate_summary(
+                    st.session_state.result["text"]
+                )
+
+    with col2:
+
+        if st.button("📚 Generate Study Notes", use_container_width=True):
+
+            with st.spinner("Generating study notes..."):
+
+                st.session_state.notes = generate_notes(st.session_state.result["text"])
+
+    # --------------------------------------------------
+    # Summary
+    # --------------------------------------------------
     if st.session_state.summary is not None:
+
+        st.divider()
 
         st.subheader("📝 Summary")
 
         st.markdown(st.session_state.summary)
+
+    # --------------------------------------------------
+    # Study Notes
+    # --------------------------------------------------
+    if st.session_state.notes is not None:
+
+        st.divider()
+
+        st.subheader("📚 Study Notes")
+
+        st.markdown(st.session_state.notes)

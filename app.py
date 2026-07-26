@@ -1,71 +1,111 @@
 import streamlit as st
-from utils.transcript import get_transcript
 
-# -----------------------------
+from utils.transcript import get_transcript
+from utils.llm import generate_summary
+
+# --------------------------------------------------
 # Page Configuration
-# -----------------------------
+# --------------------------------------------------
 st.set_page_config(
-    page_title="YouTube Learning Assistant",
-    page_icon="🎓",
-    layout="wide"
+    page_title="YouTube Learning Assistant", page_icon="🎓", layout="wide"
 )
 
-# -----------------------------
+# --------------------------------------------------
+# Session State
+# --------------------------------------------------
+if "result" not in st.session_state:
+    st.session_state.result = None
+
+if "summary" not in st.session_state:
+    st.session_state.summary = None
+
+
+# --------------------------------------------------
 # Sidebar
-# -----------------------------
+# --------------------------------------------------
 st.sidebar.title("🎓 YouTube Learning Assistant")
 st.sidebar.markdown("---")
-st.sidebar.info(
-    "Paste a YouTube URL to generate study material.\n\n"
-    "Version 1.0"
-)
+st.sidebar.info("Paste a YouTube URL to generate study material.\n\n" "Version 1.0")
 
-# -----------------------------
+
+# --------------------------------------------------
 # Main Page
-# -----------------------------
+# --------------------------------------------------
 st.title("🎓 YouTube Learning Assistant")
 
-st.write(
-    """
+st.write("""
 Transform any YouTube lecture into easy-to-study notes,
 summaries, quizzes, and flashcards.
-"""
-)
+""")
 
 st.markdown("---")
 
-youtube_url = st.text_input(
-    "🔗 Enter YouTube Video URL"
-)
 
-analyze = st.button(
-    "🚀 Analyze Video",
-    use_container_width=True
-)
+# --------------------------------------------------
+# User Input
+# --------------------------------------------------
+youtube_url = st.text_input("🔗 Enter YouTube Video URL")
+
+analyze = st.button("🚀 Analyze Video", use_container_width=True)
 
 st.markdown("---")
 
+
+# --------------------------------------------------
+# Fetch Transcript
+# --------------------------------------------------
 if analyze:
+
     if youtube_url.strip() == "":
         st.warning("Please enter a YouTube URL.")
+
     else:
-        st.success("URL received successfully!")
 
         with st.spinner("Fetching transcript..."):
+
             try:
-                result = get_transcript(youtube_url)
+
+                st.session_state.result = get_transcript(youtube_url)
+
+                # Clear old summary when a new video is analyzed
+                st.session_state.summary = None
 
                 st.success("Transcript loaded!")
 
-                st.write(f"**Language:** {result['language']}")
-
-                st.write(f"**Translated:** {result['translated']}")
-
-                st.text_area(
-                    "Transcript",
-                    result["text"],
-                    height=400
-                )
-
             except Exception as e:
+
                 st.error(str(e))
+
+
+# --------------------------------------------------
+# Display Transcript
+# --------------------------------------------------
+if st.session_state.result is not None:
+
+    st.write(f"**Language:** {st.session_state.result['language']}")
+
+    st.write(f"**Translated:** {st.session_state.result['translated']}")
+
+    st.text_area("📄 Transcript", st.session_state.result["text"], height=400)
+
+    st.divider()
+
+    st.subheader("🤖 AI Tools")
+
+    # ----------------------------------------------
+    # Generate Summary
+    # ----------------------------------------------
+    if st.button("📝 Generate Summary"):
+
+        with st.spinner("Generating summary..."):
+
+            st.session_state.summary = generate_summary(st.session_state.result["text"])
+
+    # ----------------------------------------------
+    # Display Summary
+    # ----------------------------------------------
+    if st.session_state.summary is not None:
+
+        st.subheader("📝 Summary")
+
+        st.markdown(st.session_state.summary)

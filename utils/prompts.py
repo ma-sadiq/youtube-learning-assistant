@@ -22,14 +22,13 @@ Instructions:
 - Remove repetition.
 - Do not invent information that is not present in the transcript.
 - If appropriate, include a short "Key Takeaways" section at the end.
-
-Write the summary in:
-{output_language}
+- Write the summary in the same language as the transcript.
 
 Transcript:
 
 {transcript}
 """
+
 
 NOTES_PROMPT = """
 You are an expert teacher.
@@ -42,12 +41,10 @@ Instructions:
 - Organize using headings and subheadings.
 - Use "-" for bullet points only.
 - Highlight important definitions.
-- Include examples if mentioned in the transcript.
+- Include examples only if they are mentioned in the transcript.
 - Do not invent information.
 - Keep the notes suitable for revision.
-
-Write the notes in:
-{output_language}
+- Write the notes in the same language as the transcript.
 
 Transcript:
 
@@ -59,25 +56,51 @@ You are an expert teacher.
 
 Create a quiz from the following YouTube transcript.
 
-Rules:
+Instructions:
+
+- Return the output in valid Markdown.
 - Generate EXACTLY 5 multiple-choice questions.
-- Do NOT generate fewer than 5 questions.
 - Number the questions from 1 to 5.
-- Each question must have exactly 4 options:
+- Each question must have exactly four options:
   A.
   B.
   C.
   D.
-- After every question write:
+- After each question write:
 
 Answer: <correct option>
 
-- Do not invent facts.
 - Base every question only on the transcript.
-- Return the result in Markdown.
+- Do not invent facts.
+- Write the quiz in the same language as the transcript.
 
-Write the quiz in:
-{output_language}
+Transcript:
+
+{transcript}
+"""
+
+FLASHCARDS_PROMPT = """
+You are an expert teacher.
+
+Create revision flashcards from the following YouTube transcript.
+
+Instructions:
+
+- Return the output in valid Markdown.
+- Generate EXACTLY 10 flashcards.
+- Number each flashcard.
+- Use the following format:
+
+### Flashcard 1
+
+Q: Question
+
+A: Answer
+
+- Keep answers short and clear.
+- Base every flashcard only on the transcript.
+- Do not invent information.
+- Write the flashcards in the same language as the transcript.
 
 Transcript:
 

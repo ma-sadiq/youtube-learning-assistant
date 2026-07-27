@@ -5,6 +5,7 @@ from utils.llm import (
     generate_summary,
     generate_notes,
     generate_quiz,
+    generate_flashcards,
 )
 
 # --------------------------------------------------
@@ -30,6 +31,9 @@ if "notes" not in st.session_state:
 
 if "quiz" not in st.session_state:
     st.session_state.quiz = None
+
+if "flashcards" not in st.session_state:
+    st.session_state.flashcards = None
 
 # --------------------------------------------------
 # Sidebar
@@ -82,6 +86,7 @@ if analyze:
                 st.session_state.summary = None
                 st.session_state.notes = None
                 st.session_state.quiz = None
+                st.session_state.flashcards = None
 
                 st.success("Transcript loaded!")
 
@@ -109,7 +114,7 @@ if st.session_state.result is not None:
     # --------------------------------------------------
     st.subheader("🤖 AI Tools")
 
-    col1, col2, col3 = st.columns(3)
+    col1, col2 = st.columns(2)
 
     with col1:
 
@@ -121,6 +126,12 @@ if st.session_state.result is not None:
                     st.session_state.result["text"]
                 )
 
+        if st.button("❓ Generate Quiz", use_container_width=True):
+
+            with st.spinner("Generating quiz..."):
+
+                st.session_state.quiz = generate_quiz(st.session_state.result["text"])
+
     with col2:
 
         if st.button("📚 Generate Study Notes", use_container_width=True):
@@ -129,13 +140,13 @@ if st.session_state.result is not None:
 
                 st.session_state.notes = generate_notes(st.session_state.result["text"])
 
-    with col3:
+        if st.button("🧠 Generate Flashcards", use_container_width=True):
 
-        if st.button("❓ Generate Quiz", use_container_width=True):
+            with st.spinner("Generating flashcards..."):
 
-            with st.spinner("Generating quiz..."):
-
-                st.session_state.quiz = generate_quiz(st.session_state.result["text"])
+                st.session_state.flashcards = generate_flashcards(
+                    st.session_state.result["text"]
+                )
 
     # --------------------------------------------------
     # Summary
@@ -190,6 +201,25 @@ if st.session_state.result is not None:
             label="⬇️ Download Quiz (.md)",
             data=st.session_state.quiz,
             file_name="quiz.md",
+            mime="text/markdown",
+            use_container_width=True,
+        )
+
+    # --------------------------------------------------
+    # Flashcards
+    # --------------------------------------------------
+    if st.session_state.flashcards is not None:
+
+        st.divider()
+
+        st.subheader("🧠 Flashcards")
+
+        st.markdown(st.session_state.flashcards)
+
+        st.download_button(
+            label="⬇️ Download Flashcards (.md)",
+            data=st.session_state.flashcards,
+            file_name="flashcards.md",
             mime="text/markdown",
             use_container_width=True,
         )

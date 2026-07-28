@@ -40,7 +40,7 @@ if "flashcards" not in st.session_state:
 # --------------------------------------------------
 st.sidebar.title("🎓 YouTube Learning Assistant")
 st.sidebar.markdown("---")
-st.sidebar.info("Paste a YouTube URL to generate study material.\n\nVersion 1.0")
+st.sidebar.info("Paste a YouTube URL to generate study material.")
 
 # --------------------------------------------------
 # Main Page

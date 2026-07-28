@@ -62,7 +62,7 @@ The entire project runs locally using Ollama, so no paid API is required.
 Clone the repository.
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/ma-sadiq/youtube-learning-assistant.git
 ```
 
 Install the dependencies.
